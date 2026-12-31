@@ -246,3 +246,26 @@ test('CSS minifier preserves comment-like text inside quoted strings', async ({ 
   await page.locator('#stRun').click();
   await expect(page.locator('#stResult')).toHaveText('a{content:"a /* keep me */";color:red;}');
 });
+
+
+test('Studio restores a valid backup and renders imported records', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  const backup = {
+    product: 'OpenSource Workspace Studio', version: 1,
+    tasks: [{ id: 'task-1', text: 'Imported task', done: false, created: '2026-12-31T00:00:00.000Z' }],
+    notes: [{ id: 'note-1', title: 'Imported note', body: 'Backup note content', updated: '2026-12-31T00:00:00.000Z' }],
+    snippets: [{ id: 'snippet-1', title: 'Imported snippet', lang: 'JavaScript', code: 'const ready = true;', updated: '2026-12-31T00:00:00.000Z' }]
+  };
+  await page.locator('#stRestore').setInputFiles({
+    name: 'valid-backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await expect(page.locator('#stStatus')).toContainText('Backup restored');
+  await page.locator('[data-stpage="tasks"]').click();
+  await expect(page.locator('#stTaskList')).toContainText('Imported task');
+  await page.locator('[data-stpage="notes"]').click();
+  await expect(page.locator('#stNoteList')).toContainText('Imported note');
+  await page.locator('[data-stpage="snippets"]').click();
+  await expect(page.locator('#stSnippetList')).toContainText('Imported snippet');
+});
