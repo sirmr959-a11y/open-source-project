@@ -160,7 +160,7 @@ test('core encoding, hashing and password tools handle Unicode safely', async ({
   await page.locator('#len').fill('24');
   await page.locator('#qty').fill('2');
   await page.locator('#run').click();
-  const passwords = (await page.locator('#out').innerText()).split('\\n');
+  const passwords = (await page.locator('#out').innerText()).split('\n');
   expect(passwords).toHaveLength(2);
   expect(passwords.every(value => value.length === 24)).toBeTruthy();
 });
@@ -168,7 +168,7 @@ test('core encoding, hashing and password tools handle Unicode safely', async ({
 test('core CSV, query parsing and date calculations handle normal and invalid input', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-id="csv"]').click();
-  await page.locator('#input').fill('name,note\\nAda,"hello, world"\\nLinus,open source');
+  await page.locator('#input').fill('name,note\nAda,"hello, world"\nLinus,open source');
   await page.locator('#run').click();
   await expect(page.locator('#out')).toContainText('hello, world');
   await page.locator('#back').click();
