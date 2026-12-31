@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSource Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#edf4ff;font:16px Arial,sans-serif}
+header{padding:25px;background:#17283d;text-align:center}
+h1{margin:0 0 8px}
+p{color:#b8c6d8}
+main{max-width:750px;margin:25px auto;padding:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+button{background:#203650;color:white;border:1px solid #46617e;padding:12px;border-radius:9px;font-size:15px}
+button.active,.run{background:#167452}
+section{background:#17283d;padding:18px;border-radius:12px}
+textarea{width:100%;height:190px;background:#09111d;color:white;border:1px solid #52677e;border-radius:9px;padding:12px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+#status{color:#69d2b0;overflow-wrap:anywhere}
+footer{text-align:center;color:#a8b7ca;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>OpenSource Toolkit</h1>
+<p>Free tools for developers. Your data stays on your device.</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="choose('json',this)">JSON</button>
+<button onclick="choose('base64',this)">Base64</button>
+<button onclick="choose('url',this)">URL</button>
+<button onclick="choose('text',this)">Text tools</button>
+</nav>
+<section>
+<h2 id="heading">JSON Formatter</h2>
+<p id="description">Format and validate JSON data.</p>
+<textarea id="input" placeholder="Enter or paste your content here..."></textarea>
+<div class="actions">
+<button class="run" id="run" onclick="processInput()">Format JSON</button>
+<button onclick="clearInput()">Clear</button>
+<button onclick="copyOutput()">Copy output</button>
+</div>
+<p id="status">Ready.</p>
+</section>
+</main>
+<footer>OpenSource Toolkit • Free and open source • MIT License</footer>
+<script>
+let mode="json",output="";
+const input=document.getElementById("input");
+const run=document.getElementById("run");
+const status=document.getElementById("status");
+
+function choose(next,button){
+mode=next;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+const names={
+json:["JSON Formatter","Format and validate JSON data.","Format JSON"],
+base64:["Base64 Converter","Encode or decode Base64 text.","Encode Base64"],
+url:["URL Converter","Encode or decode URL text.","Encode URL"],
+text:["Text Analyzer","Count words, characters and lines.","Analyze text"]
+};
+document.getElementById("heading").textContent=names[mode][0];
+document.getElementById("description").textContent=names[mode][1];
+run.textContent=names[mode][2];
+run.dataset.decode="false";
+input.value="";
+output="";
+status.textContent="Ready.";
+}
+
+function processInput(){
+const value=input.value;
+try{
+if(mode==="json"){
+output=JSON.stringify(JSON.parse(value),null,2);
+input.value=output;
+status.textContent="Valid JSON. Formatted successfully.";
+}
+else if(mode==="base64"){
+if(run.dataset.decode==="true"){
+output=new TextDecoder().decode(Uint8Array.from(atob(value.trim()),c=>c.charCodeAt(0)));
+run.dataset.decode="false";
+run.textContent="Encode Base64";
+}else{
+output=btoa(Array.from(new TextEncoder().encode(value),b=>String.fromCharCode(b)).join(""));
+run.dataset.decode="true";
+run.textContent="Decode Base64";
+}
+input.value=output;
+status.textContent="Conversion complete.";
+}
+else if(mode==="url"){
+if(run.dataset.decode==="true"){
+output=decodeURIComponent(value.replace(/\+/g," "));
+run.dataset.decode="false";
+run.textContent="Encode URL";
+}else{
+output=encodeURIComponent(value);
+run.dataset.decode="true";
+run.textContent="Decode URL";
+}
+input.value=output;
+status.textContent="Conversion complete.";
+}
+else{
+const words=value.trim()?value.trim().split(/\s+/).length:0;
+const lines=value?value.split(/\n/).length:0;
+output="Characters: "+value.length+"\nWords: "+words+"\nLines: "+lines+"\n\nUPPERCASE:\n"+value.toUpperCase()+"\n\nlowercase:\n"+value.toLowerCase();
+status.textContent="Text analysis complete.";
+}
+}catch(e){
+status.textContent="Error: "+e.message;
+}
+}
+
+function clearInput(){
+input.value="";
+output="";
+status.textContent="Cleared.";
+}
+
+async function copyOutput(){
+const value=output||input.value;
+if(!value){status.textContent="Nothing to copy.";return;}
+try{
+await navigator.clipboard.writeText(value);
+status.textContent="Copied successfully.";
+}catch(e){
+input.focus();
+input.select();
+status.textContent="Select and copy the text manually.";
+}
+}
+</script>
+</body>
+</html>
