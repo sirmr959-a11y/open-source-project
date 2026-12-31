@@ -15,6 +15,10 @@ jobs:
   analyze:
     name: Analyze JavaScript
     runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
     permissions:
       actions: read
       contents: read
