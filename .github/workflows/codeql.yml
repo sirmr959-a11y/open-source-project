@@ -14,7 +14,7 @@ permissions:
 jobs:
   analyze:
     name: Analyze JavaScript
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GIT_CONFIG_COUNT: 1
       GIT_CONFIG_KEY_0: init.defaultObjectFormat
