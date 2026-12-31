@@ -236,3 +236,13 @@ test('password generator rejects fractional settings', async ({ page }) => {
   await page.locator('#run').click();
   await expect(page.locator('#out')).toContainText('whole numbers');
 });
+
+
+test('CSS minifier preserves comment-like text inside quoted strings', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  await page.locator('[data-st-tool="cssmin"]').click();
+  await page.locator('#stInput').fill('a { content: "a /* keep me */"; /* remove me */ color: red; }');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toHaveText('a{content:"a /* keep me */";color:red;}');
+});
