@@ -269,3 +269,15 @@ test('Studio restores a valid backup and renders imported records', async ({ pag
   await page.locator('[data-stpage="snippets"]').click();
   await expect(page.locator('#stSnippetList')).toContainText('Imported snippet');
 });
+
+
+test('XML formatter validates balanced tags without parsing HTML', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-id="xml"]').click();
+  await page.locator('#input').fill('<root><item id="1">value</item></root>');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('<item id="1">');
+  await page.locator('#input').fill('<root><item></root>');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('Mismatched or invalid XML closing tag');
+});
