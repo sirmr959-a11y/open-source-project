@@ -227,3 +227,12 @@ test('service worker provides the application shell after the first visit', asyn
   await expect(page.locator('#grid .tile')).toHaveCount(32);
   await context.setOffline(false);
 });
+
+
+test('password generator rejects fractional settings', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-id="password"]').click();
+  await page.locator('#len').fill('12.5');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('whole numbers');
+});
