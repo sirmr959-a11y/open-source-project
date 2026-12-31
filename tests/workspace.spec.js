@@ -110,3 +110,32 @@ test('backup import rejects unsafe record identifiers', async ({ page }) => {
   await expect(page.locator('#stStatus')).toContainText('Backup contains invalid');
   await expect(page.locator('#stTaskList img')).toHaveCount(0);
 });
+
+test('every core tool opens and returns to the catalogue without page errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  const ids = await page.locator('#grid [data-id]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-id')));
+  expect(ids).toHaveLength(32);
+  for (const id of ids) {
+    await page.locator('#grid [data-id="' + id + '"]').click();
+    await expect(page.locator('#title')).not.toBeEmpty();
+    await page.locator('#back').click();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('every Workspace Studio utility opens without a page error', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  const ids = await page.locator('#stGrid [data-st-tool]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-st-tool')));
+  expect(ids).toHaveLength(13);
+  for (const id of ids) {
+    await page.locator('#stGrid [data-st-tool="' + id + '"]').click();
+    await expect(page.locator('#stTitle')).not.toBeEmpty();
+    await page.locator('#stBack').click();
+  }
+  expect(errors).toEqual([]);
+});
