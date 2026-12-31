@@ -217,12 +217,14 @@ test('Studio rounds with explicit precision and validates date input', async ({ 
 });
 
 test('service worker provides the application shell after the first visit', async ({ page, context }) => {
+  test.setTimeout(20000);
   await page.goto('/');
-  await page.evaluate(async () => {
-    if ('serviceWorker' in navigator) await navigator.serviceWorker.ready;
-  });
+  await page.waitForFunction(async () => {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    return registration?.active?.state === 'activated';
+  }, null, { timeout: 10000 });
   await context.setOffline(true);
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
   await expect(page).toHaveTitle(/OpenSource Workspace/i);
   await expect(page.locator('#grid .tile')).toHaveCount(32);
   await context.setOffline(false);
