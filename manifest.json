@@ -1,7 +1,7 @@
 {
   "name": "OpenSource Workspace",
   "short_name": "OS Workspace",
-  "description": "A free, privacy-first workspace with 32 browser-based tools.",
+  "description": "A responsive privacy-first workspace with developer tools and personal productivity features.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,5 +14,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "version": "4.0"
 }
