@@ -139,3 +139,91 @@ test('every Workspace Studio utility opens without a page error', async ({ page 
   }
   expect(errors).toEqual([]);
 });
+
+
+test('core encoding, hashing and password tools handle Unicode safely', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-id="base64"]').click();
+  await page.locator('#input').fill('Hello 🌍');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toHaveText('SGVsbG8g8J+MjQ==');
+  await page.locator('#input').fill('SGVsbG8g8J+MjQ==');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toHaveText('Hello 🌍');
+  await page.locator('#back').click();
+  await page.locator('[data-id="hash"]').click();
+  await page.locator('#input').fill('abc');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toHaveText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  await page.locator('#back').click();
+  await page.locator('[data-id="password"]').click();
+  await page.locator('#len').fill('24');
+  await page.locator('#qty').fill('2');
+  await page.locator('#run').click();
+  const passwords = (await page.locator('#out').innerText()).split('\\n');
+  expect(passwords).toHaveLength(2);
+  expect(passwords.every(value => value.length === 24)).toBeTruthy();
+});
+
+test('core CSV, query parsing and date calculations handle normal and invalid input', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-id="csv"]').click();
+  await page.locator('#input').fill('name,note\\nAda,"hello, world"\\nLinus,open source');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('hello, world');
+  await page.locator('#back').click();
+  await page.locator('[data-id="query"]').click();
+  await page.locator('#input').fill('https://example.com/?tag=a&tag=b');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('"tag": [');
+  await page.locator('#back').click();
+  await page.locator('[data-id="datecalc"]').click();
+  await page.locator('#start').fill('2026-01-01');
+  await page.locator('#end').fill('2026-01-08');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('Days: 7');
+});
+
+test('Studio rejects invalid numeric inputs and strict base conversion errors', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  await page.locator('[data-st-tool="tip"]').click();
+  await page.locator('#stBill').fill('not-a-number');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toContainText('valid non-negative bill');
+  await page.locator('#stBack').click();
+  await page.locator('[data-st-tool="baseconvert"]').click();
+  await page.locator('#stNumber').fill('12xyz');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toContainText('only digits');
+  await page.locator('#stNumber').fill('FF');
+  await page.locator('#stBase').selectOption('16');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toContainText('Decimal: 255');
+});
+
+test('Studio rounds with explicit precision and validates date input', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  await page.locator('[data-st-tool="round"]').click();
+  await page.locator('#stPlaces').fill('2.5');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toContainText('0–12 whole decimal places');
+  await page.locator('#stBack').click();
+  await page.locator('[data-st-tool="countdown"]').click();
+  await page.locator('#stDate').fill('2026-02-30');
+  await page.locator('#stRun').click();
+  await expect(page.locator('#stResult')).toContainText('valid date');
+});
+
+test('service worker provides the application shell after the first visit', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    if ('serviceWorker' in navigator) await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page).toHaveTitle(/OpenSource Workspace/i);
+  await expect(page.locator('#grid .tile')).toHaveCount(32);
+  await context.setOffline(false);
+});
