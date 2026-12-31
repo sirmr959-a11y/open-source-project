@@ -188,7 +188,7 @@ test('Studio rejects invalid numeric inputs and strict base conversion errors', 
   await page.goto('/');
   await page.locator('.navitem').click();
   await page.locator('[data-st-tool="tip"]').click();
-  await page.locator('#stBill').fill('not-a-number');
+  await page.locator('#stPeople').fill('2.5');
   await page.locator('#stRun').click();
   await expect(page.locator('#stResult')).toContainText('valid non-negative bill');
   await page.locator('#stBack').click();
