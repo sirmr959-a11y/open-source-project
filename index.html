@@ -1,140 +1,73 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A free, privacy-friendly toolkit for everyday developer tasks.">
 <title>OpenSource Toolkit</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#edf4ff;font:16px Arial,sans-serif}
-header{padding:25px;background:#17283d;text-align:center}
-h1{margin:0 0 8px}
-p{color:#b8c6d8}
-main{max-width:750px;margin:25px auto;padding:15px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
-button{background:#203650;color:white;border:1px solid #46617e;padding:12px;border-radius:9px;font-size:15px}
-button.active,.run{background:#167452}
-section{background:#17283d;padding:18px;border-radius:12px}
-textarea{width:100%;height:190px;background:#09111d;color:white;border:1px solid #52677e;border-radius:9px;padding:12px;font-size:15px}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
-#status{color:#69d2b0;overflow-wrap:anywhere}
-footer{text-align:center;color:#a8b7ca;padding:20px}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--panel2:#1c304b;--text:#eef4ff;--muted:#b5c3d8;--accent:#36c995;--line:#38506d;--danger:#ff9a9a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}header{padding:26px 16px;text-align:center;background:linear-gradient(135deg,#142943,#1b3c52);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.7rem,5vw,2.4rem)}header p{margin:8px auto 0;color:var(--muted);max-width:620px}main{max-width:920px;margin:22px auto;padding:0 14px 30px}.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:14px}.tool{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 8px;border-radius:10px;font-weight:650}.tool[aria-pressed=true]{background:#176348;border-color:#36c995}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}h2{margin:0 0 4px;font-size:1.35rem}.hint,.muted{color:var(--muted)}.hint{margin:0 0 16px}label{display:block;font-weight:650;margin:13px 0 6px}textarea,input,select{width:100%;background:#091321;color:var(--text);border:1px solid #526982;border-radius:9px;padding:12px;font:inherit}textarea{min-height:170px;resize:vertical}input{min-height:46px}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #79dcbc;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.action{background:#263d59;border:1px solid #526982;color:white;padding:10px 15px;border-radius:9px;font:inherit}.primary{background:#176348;border-color:#36c995}.result{margin-top:14px;padding:12px;border-radius:9px;background:#091321;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px}.status{color:#79dfb9;min-height:24px;margin:10px 0 0}.note{font-size:.9rem;color:var(--muted);margin-top:15px}footer{text-align:center;padding:18px;color:var(--muted);border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}.panel{padding:14px}.tool{font-size:.9rem}}
 </style>
 </head>
 <body>
-<header>
-<h1>OpenSource Toolkit</h1>
-<p>Free tools for developers. Your data stays on your device.</p>
-</header>
+<header><h1>OpenSource Toolkit</h1><p>Eight practical developer tools. Free to use, mobile-friendly, and processed locally in your browser.</p></header>
 <main>
-<nav>
-<button class="active" onclick="choose('json',this)">JSON</button>
-<button onclick="choose('base64',this)">Base64</button>
-<button onclick="choose('url',this)">URL</button>
-<button onclick="choose('text',this)">Text tools</button>
+<nav class="tools" aria-label="Developer tools">
+<button class="tool" data-tool="json" aria-pressed="true">JSON</button><button class="tool" data-tool="base64" aria-pressed="false">Base64</button><button class="tool" data-tool="url" aria-pressed="false">URL</button><button class="tool" data-tool="text" aria-pressed="false">Text</button><button class="tool" data-tool="jwt" aria-pressed="false">JWT</button><button class="tool" data-tool="hash" aria-pressed="false">Hash</button><button class="tool" data-tool="password" aria-pressed="false">Password</button><button class="tool" data-tool="regex" aria-pressed="false">Regex</button>
 </nav>
-<section>
-<h2 id="heading">JSON Formatter</h2>
-<p id="description">Format and validate JSON data.</p>
-<textarea id="input" placeholder="Enter or paste your content here..."></textarea>
-<div class="actions">
-<button class="run" id="run" onclick="processInput()">Format JSON</button>
-<button onclick="clearInput()">Clear</button>
-<button onclick="copyOutput()">Copy output</button>
+<section class="panel">
+<h2 id="heading">JSON Formatter & Validator</h2><p class="hint" id="hint">Format JSON with readable indentation and validate its syntax.</p>
+<div id="controls">
+<label for="input">Input</label><textarea id="input" spellcheck="false" placeholder="Paste or type your content here..."></textarea>
+<div class="actions"><button class="action primary" id="run">Format JSON</button><button class="action" id="clear">Clear</button><button class="action" id="copy">Copy result</button></div>
 </div>
-<p id="status">Ready.</p>
+<div id="extra"></div><div class="result" id="result" aria-live="polite">Your result will appear here.</div><p class="status" id="status" role="status">Ready.</p>
+<p class="note">Privacy: this toolkit does not send your input to a server or store it. Passwords and hashes are generated in your browser. JWT decoding only displays claims; it does not verify signatures.</p>
 </section>
 </main>
-<footer>OpenSource Toolkit • Free and open source • MIT License</footer>
+<footer>OpenSource Toolkit · MIT License · No external libraries</footer>
 <script>
-let mode="json",output="";
-const input=document.getElementById("input");
-const run=document.getElementById("run");
-const status=document.getElementById("status");
-
-function choose(next,button){
-mode=next;
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-const names={
-json:["JSON Formatter","Format and validate JSON data.","Format JSON"],
-base64:["Base64 Converter","Encode or decode Base64 text.","Encode Base64"],
-url:["URL Converter","Encode or decode URL text.","Encode URL"],
-text:["Text Analyzer","Count words, characters and lines.","Analyze text"]
+(()=>{'use strict';
+const $=id=>document.getElementById(id), input=$('input'), result=$('result'), status=$('status'), run=$('run'), extra=$('extra');
+let mode='json',lastResult='';
+const info={
+json:['JSON Formatter & Validator','Format JSON with readable indentation and validate its syntax.','Format JSON'],
+base64:['Base64 Encoder / Decoder','Convert text to and from Base64, including Unicode characters.','Encode Base64'],
+url:['URL Encoder / Decoder','Safely encode or decode URL components.','Encode URL'],
+text:['Text Analyzer','Inspect word, character, line and paragraph counts.','Analyze text'],
+jwt:['JWT Decoder','Decode a JSON Web Token header and payload. This does not verify its signature.','Decode JWT'],
+hash:['SHA Hash Generator','Generate a SHA-256 or SHA-512 digest using your browser’s Web Crypto API.','Generate hash'],
+password:['Secure Password Generator','Create a random password using the browser’s cryptographic random generator.','Generate password'],
+regex:['Regular Expression Tester','Test a regular expression against text and inspect matches.','Test regex']
 };
-document.getElementById("heading").textContent=names[mode][0];
-document.getElementById("description").textContent=names[mode][1];
-run.textContent=names[mode][2];
-run.dataset.decode="false";
-input.value="";
-output="";
-status.textContent="Ready.";
+function setResult(value){lastResult=String(value);result.textContent=lastResult}
+function setStatus(value){status.textContent=value}
+function setup(){
+$('heading').textContent=info[mode][0];$('hint').textContent=info[mode][1];run.textContent=info[mode][2];input.value='';setResult('Your result will appear here.');setStatus('Ready.');extra.innerHTML='';
+input.placeholder='Paste or type your content here...';input.style.minHeight='170px';
+if(mode==='hash')extra.innerHTML='<label for="algorithm">Algorithm</label><select id="algorithm"><option>SHA-256</option><option>SHA-512</option></select>';
+if(mode==='password')extra.innerHTML='<div class="row"><div><label for="length">Password length</label><input id="length" type="number" min="8" max="128" value="20"></div><div><label for="quantity">Number to generate</label><input id="quantity" type="number" min="1" max="10" value="1"></div></div><label><input id="symbols" type="checkbox" checked style="width:auto;min-height:0"> Include symbols</label>';
+if(mode==='regex')extra.innerHTML='<label for="pattern">Regular expression</label><input id="pattern" placeholder="e.g. \\bcat\\b"><label for="flags">Flags</label><input id="flags" value="gi" placeholder="g, i, m, u">';
 }
-
-function processInput(){
-const value=input.value;
+document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{mode=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));setup()}));
+$('clear').addEventListener('click',()=>{input.value='';setResult('Your result will appear here.');setStatus('Cleared.')});
+$('copy').addEventListener('click',async()=>{if(!lastResult||lastResult==='Your result will appear here.'){setStatus('There is no result to copy.');return}try{await navigator.clipboard.writeText(lastResult);setStatus('Copied to clipboard.')}catch(e){setStatus('Clipboard unavailable. Select the result text and copy it manually.')}});
+run.addEventListener('click',async()=>{
+const v=input.value;
 try{
-if(mode==="json"){
-output=JSON.stringify(JSON.parse(value),null,2);
-input.value=output;
-status.textContent="Valid JSON. Formatted successfully.";
-}
-else if(mode==="base64"){
-if(run.dataset.decode==="true"){
-output=new TextDecoder().decode(Uint8Array.from(atob(value.trim()),c=>c.charCodeAt(0)));
-run.dataset.decode="false";
-run.textContent="Encode Base64";
-}else{
-output=btoa(Array.from(new TextEncoder().encode(value),b=>String.fromCharCode(b)).join(""));
-run.dataset.decode="true";
-run.textContent="Decode Base64";
-}
-input.value=output;
-status.textContent="Conversion complete.";
-}
-else if(mode==="url"){
-if(run.dataset.decode==="true"){
-output=decodeURIComponent(value.replace(/\+/g," "));
-run.dataset.decode="false";
-run.textContent="Encode URL";
-}else{
-output=encodeURIComponent(value);
-run.dataset.decode="true";
-run.textContent="Decode URL";
-}
-input.value=output;
-status.textContent="Conversion complete.";
-}
-else{
-const words=value.trim()?value.trim().split(/\s+/).length:0;
-const lines=value?value.split(/\n/).length:0;
-output="Characters: "+value.length+"\nWords: "+words+"\nLines: "+lines+"\n\nUPPERCASE:\n"+value.toUpperCase()+"\n\nlowercase:\n"+value.toLowerCase();
-status.textContent="Text analysis complete.";
-}
-}catch(e){
-status.textContent="Error: "+e.message;
-}
-}
-
-function clearInput(){
-input.value="";
-output="";
-status.textContent="Cleared.";
-}
-
-async function copyOutput(){
-const value=output||input.value;
-if(!value){status.textContent="Nothing to copy.";return;}
-try{
-await navigator.clipboard.writeText(value);
-status.textContent="Copied successfully.";
-}catch(e){
-input.focus();
-input.select();
-status.textContent="Select and copy the text manually.";
-}
-}
+if(mode==='json'){const parsed=JSON.parse(v);setResult(JSON.stringify(parsed,null,2));setStatus('Valid JSON.')}
+else if(mode==='base64'){const decode=run.dataset.decode==='true';if(decode){const bytes=Uint8Array.from(atob(v.trim()),c=>c.charCodeAt(0));setResult(new TextDecoder().decode(bytes));run.dataset.decode='';run.textContent='Encode Base64'}else{setResult(btoa(Array.from(new TextEncoder().encode(v),b=>String.fromCharCode(b)).join('')));run.dataset.decode='true';run.textContent='Decode Base64'}setStatus('Conversion complete.')}
+else if(mode==='url'){const decode=run.dataset.decode==='true';setResult(decode?decodeURIComponent(v):encodeURIComponent(v));run.dataset.decode=decode?'':'true';run.textContent=decode?'Encode URL':'Decode URL';setStatus('Conversion complete.')}
+else if(mode==='text'){const words=v.trim()?v.trim().split(/\s+/u).length:0,lines=v.length?v.split(/\r\n|\r|\n/).length:0,paragraphs=v.trim()?v.trim().split(/\n\s*\n/u).length:0;setResult('Characters (with spaces): '+v.length+'\nCharacters (without whitespace): '+v.replace(/\s/gu,'').length+'\nWords: '+words+'\nLines: '+lines+'\nParagraphs: '+paragraphs);setStatus('Analysis complete.')}
+else if(mode==='jwt'){const parts=v.trim().split('.');if(parts.length!==3)throw Error('A JWT must contain three dot-separated parts.');const decodePart=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))));setResult('HEADER\n'+JSON.stringify(decodePart(parts[0]),null,2)+'\n\nPAYLOAD\n'+JSON.stringify(decodePart(parts[1]),null,2));setStatus('Decoded only. Signature has NOT been verified.')}
+else if(mode==='hash'){if(!crypto.subtle)throw Error('Web Crypto is unavailable. Open this page over HTTPS.');const alg=$('algorithm').value;const digest=await crypto.subtle.digest(alg,new TextEncoder().encode(v));setResult(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join(''));setStatus(alg+' hash generated.')}
+else if(mode==='password'){const len=Math.max(8,Math.min(128,Number($('length').value)||20)),qty=Math.max(1,Math.min(10,Number($('quantity').value)||1));let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';if($('symbols').checked)chars+='!@#$%^&*()-_=+[]{}?';const out=[];for(let n=0;n<qty;n++){const bytes=crypto.getRandomValues(new Uint32Array(len));out.push(Array.from(bytes,b=>chars[b%chars.length]).join(''))}setResult(out.join('\n'));setStatus('Generated with Web Crypto. Save it securely; it is not stored by this page.')}
+else if(mode==='regex'){const re=new RegExp($('pattern').value,$('flags').value);const matches=[...v.matchAll(re)];setResult(matches.length?matches.map((m,i)=>(i+1)+'. '+JSON.stringify(m[0])+' at index '+m.index).join('\n'):'No matches found.');setStatus(matches.length+' match(es).')}
+}catch(e){setResult('');setStatus('Error: '+e.message)}
+});
+setup();
+})();
 </script>
-</body>
-</html>
+</body></html>
