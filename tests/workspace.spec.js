@@ -49,3 +49,27 @@ test('mobile layout has no horizontal page overflow', async ({ page }) => {
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
   await expect(page.locator('#search')).toBeVisible();
 });
+
+test('invalid JSON is reported without breaking the workspace', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-id="json"]').click();
+  await page.locator('#input').fill('{invalid json');
+  await page.locator('#run').click();
+  await expect(page.locator('#out')).toContainText('Error:');
+  await expect(page.locator('#back')).toBeVisible();
+});
+
+test('Studio safely displays note text and exports a backup', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.navitem').click();
+  await page.locator('[data-stpage="notes"]').click();
+  await page.locator('#stNoteTitle').fill('<img src=x onerror=alert(1)>');
+  await page.locator('#stNoteBody').fill('<script>alert(1)</script>');
+  await page.locator('#stSaveNote').click();
+  await expect(page.locator('#stNoteList')).toContainText('<img src=x onerror=alert(1)>');
+  await expect(page.locator('#stNoteList img')).toHaveCount(0);
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#stBackup').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('workspace-studio-backup.json');
+});
