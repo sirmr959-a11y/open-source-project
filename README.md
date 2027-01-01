@@ -2,6 +2,8 @@
 
 A responsive, browser-based developer and productivity workspace. It combines a 32-tool core toolbox with Workspace Studio's 13 additional utilities and local productivity features.
 
+**Author and maintainer:** Elvine Gombedza
+
 **Live site:** https://sirmr959-a11y.github.io/open-source-project/
 
 ## Experience
