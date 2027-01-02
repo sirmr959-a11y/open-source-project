@@ -31,6 +31,14 @@ Studio also includes:
 - Reusable code snippet library
 - JSON backup export and import
 
+## Recruitment Desk prototype
+
+The optional Recruitment Desk page is an early user-interface demonstration for a future recruitment workflow. It includes sample job listings, a demo application form, a local review queue, status changes (received, approved for next stage, interview, rejected), email-response draft generation, and CSV export.
+
+**Prototype limitation:** applications are stored only in the current browser's local storage. They are not uploaded to the project owner, shared between devices, or sent to an employer. The email feature only creates a draft for copying; it does not send messages. Sample vacancies are not verified job openings. Do not enter real applicant data or sensitive documents.
+
+Before using this for real recruitment, the project needs a secure server-side database, authenticated role-based access for applicants and reviewers, private document storage, consent and retention controls, server-side validation and abuse protection, and a verified email provider. The public static GitHub Pages site alone cannot provide those private multi-user functions safely.
+
 ## Privacy and limitations
 
 - The production application runs in the browser and has no third-party runtime libraries.
